@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garias - Jokenpô Pro</title>
+    <style>
+        body { 
+            background: #1a1a1a; color: white; font-family: 'Segoe UI', sans-serif; 
+            text-align: center; margin: 0; display: flex; flex-direction: column; 
+            align-items: center; justify-content: center; min-height: 100vh; 
+        }
+        
+        .game-box { 
+            background: #252525; padding: 30px; border-radius: 20px; 
+            border: 2px solid #6a1b9a; box-shadow: 0 0 20px rgba(106, 27, 154, 0.4);
+            width: 85%; max-width: 400px;
+        }
+
+        h1 { color: #4a90e2; text-shadow: 2px 2px #000; margin-bottom: 5px; }
+
+        .scoreboard { 
+            display: flex; justify-content: space-around; background: #111; 
+            padding: 15px; border-radius: 10px; margin: 20px 0; border: 1px solid #444;
+        }
+        .score-item { display: flex; flex-direction: column; }
+        .score-num { font-size: 24px; font-weight: bold; color: #2ecc71; }
+        .score-label { font-size: 12px; color: #aaa; text-transform: uppercase; }
+
+        .choices { display: flex; gap: 10px; margin-bottom: 25px; }
+        .btn-choice { 
+            flex: 1; background: #333; border: 2px solid #4a90e2; color: white;
+            padding: 20px 5px; border-radius: 12px; cursor: pointer; font-weight: bold;
+            transition: 0.2s; font-size: 13px;
+        }
+        .btn-choice:active { transform: scale(0.9); background: #4a90e2; }
+
+        #result-msg { font-size: 22px; font-weight: bold; color: #f1c40f; min-height: 30px; }
+        #match-detail { color: #888; font-size: 14px; margin-top: 5px; min-height: 20px; }
+
+        .actions { margin-top: 25px; border-top: 1px solid #444; padding-top: 20px; }
+        .btn-reset { 
+            background: #e74c3c; border: none; color: white; padding: 10px 20px; 
+            border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%;
+        }
+        .btn-reset:hover { background: #c0392b; }
+    </style>
+</head>
+<body>
+
+    <div class="game-box">
+        <h1>JOKENPÔ</h1>
+        
+        <div class="scoreboard">
+            <div class="score-item">
+                <span class="score-label">Você</span>
+                <span class="score-num" id="p-score">0</span>
+            </div>
+            <div class="score-item">
+                <span class="score-label">Garias</span>
+                <span class="score-num" id="c-score" style="color: #e74c3c;">0</span>
+            </div>
+        </div>
+
+        <div class="choices">
+            <button class="btn-choice" onclick="play('Pedra')">PEDRA</button>
+            <button class="btn-choice" onclick="play('Papel')">PAPEL</button>
+            <button class="btn-choice" onclick="play('Tesoura')">TESOURA</button>
+        </div>
+
+        <div id="result-msg">Sua vez!</div>
+        <div id="match-detail">Escolha uma opção acima</div>
+
+        <div class="actions">
+            <button class="btn-reset" onclick="resetGame()">RESETAR PLACAR</button>
+        </div>
+    </div>
+
+    <script>
+        let pScore = 0;
+        let cScore = 0;
+
+        // Som Raiz (Web Audio API)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(freq, duration, type = 'sine') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function play(playerChoice) {
+            const choices = ['Pedra', 'Papel', 'Tesoura'];
+            const computerChoice = choices[Math.floor(Math.random() * 3)];
+            const resMsg = document.getElementById('result-msg');
+            const detMsg = document.getElementById('match-detail');
+
+            if (playerChoice === computerChoice) {
+                resMsg.innerText = "EMPATE!";
+                resMsg.style.color = "#f1c40f";
+                playTone(300, 0.2);
+            } else if (
+                (playerChoice === 'Pedra' && computerChoice === 'Tesoura') ||
+                (playerChoice === 'Papel' && computerChoice === 'Pedra') ||
+                (playerChoice === 'Tesoura' && computerChoice === 'Papel')
+            ) {
+                resMsg.innerText = "VITÓRIA! 🎉";
+                resMsg.style.color = "#2ecc71";
+                pScore++;
+                playTone(600, 0.3, 'triangle');
+            } else {
+                resMsg.innerText = "DERROTA... 🤖";
+                resMsg.style.color = "#e74c3c";
+                cScore++;
+                playTone(150, 0.3, 'square');
+            }
+
+            document.getElementById('p-score').innerText = pScore;
+            document.getElementById('c-score').innerText = cScore;
+            detMsg.innerText = `${playerChoice} vs ${computerChoice}`;
+        }
+
+        function resetGame() {
+            pScore = 0;
+            cScore = 0;
+            document.getElementById('p-score').innerText = "0";
+            document.getElementById('c-score').innerText = "0";
+            document.getElementById('result-msg').innerText = "Placar Zerado!";
+            document.getElementById('match-detail').innerText = "Escolha uma opção acima";
+            playTone(200, 0.1);
+        }
+    </script>
+</body>
+</html>
